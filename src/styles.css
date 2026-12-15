@@ -1,0 +1,53 @@
+:root { color-scheme: dark; --bg:#0b0e14; --panel:#141a26; --line:#26314a; --text:#e8edf7; --muted:#93a1bb; --hot:#ffb020; --ok:#2fd68a; --warn:#ff7a59; --accent:#5b8cff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+.app { max-width:880px; margin:0 auto; padding:20px 16px 40px; }
+.top { text-align:center; padding:18px 0 8px; }
+.brand { font-size:34px; font-weight:800; letter-spacing:-.02em; }
+.brand span { color:var(--hot); font-size:18px; font-weight:700; }
+.top p { color:var(--muted); max-width:620px; margin:8px auto; }
+.top-actions { display:flex; gap:10px; justify-content:center; margin:12px 0; }
+button { background:var(--accent); color:#fff; border:0; border-radius:999px; padding:9px 18px; font-weight:650; cursor:pointer; }
+button:hover { filter:brightness(1.12); }
+button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+.monid-status { background:#101827; border:1px solid var(--line); border-radius:12px; padding:10px 14px; font-size:14px; }
+.user-bubble { margin:22px 0 10px auto; width:fit-content; max-width:80%; background:var(--accent); color:#fff; padding:9px 16px; border-radius:18px 18px 4px 18px; font-weight:600; }
+.screen { margin:14px 0; }
+.stack { display:grid; gap:12px; }
+.screen-head h2 { margin:6px 0 2px; font-size:24px; }
+.screen-head p { margin:0; color:var(--muted); }
+.metrics { display:flex; flex-wrap:wrap; gap:8px; }
+.metric { background:#101827; border:1px solid var(--line); padding:6px 12px; border-radius:999px; font-size:14px; font-weight:650; }
+.card { background:var(--panel); border:1px solid var(--line); border-left:5px solid var(--accent); border-radius:16px; padding:16px; }
+.card.hot { border-left-color:var(--hot); } .card.warm { border-left-color:var(--ok); } .card.cool { border-left-color:#5a6b8c; }
+.card-top { display:flex; gap:16px; }
+.score { font-size:34px; font-weight:850; color:var(--hot); min-width:58px; text-align:center; line-height:1.1; }
+.score::after { content:"/100"; display:block; font-size:12px; color:var(--muted); font-weight:600; }
+.card-main { flex:1; min-width:0; }
+.card h3 { margin:0 0 4px; font-size:19px; }
+.value { margin:0 0 6px; }
+.meta { display:flex; gap:10px; align-items:center; margin:0 0 4px; color:var(--muted); font-size:14px; flex-wrap:wrap; }
+.badge { padding:2px 9px; border-radius:999px; font-size:12px; font-weight:750; }
+.badge.ok { background:rgba(47,214,138,.16); color:var(--ok); }
+.badge.warn { background:rgba(255,122,89,.16); color:var(--warn); }
+.breakdown { margin:0 0 8px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+.traps { margin:0; padding-left:18px; color:#c6d0e4; font-size:14px; }
+.card-actions { display:flex; gap:10px; margin-top:14px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:16px; }
+.panel h3 { margin-top:0; }
+.table-wrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:14px; }
+th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+th { color:var(--muted); }
+.steps { padding-left:22px; display:grid; gap:8px; }
+.steps input { width:17px; height:17px; vertical-align:-3px; accent-color:var(--ok); }
+.official { color:var(--accent); font-weight:700; }
+.note { color:var(--muted); font-size:14px; }
+.lang { background:#070a10; border:1px solid var(--line); border-radius:14px; padding:16px; overflow-x:auto; font-size:13px; color:#a9c6ff; }
+footer { position:sticky; bottom:0; background:linear-gradient(transparent,var(--bg) 22%); padding-top:26px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.chips button { background:#101827; border:1px solid var(--line); color:var(--text); font-weight:600; }
+form { display:flex; gap:10px; }
+input[type="text"], form input { flex:1; background:#101827; border:1px solid var(--line); color:var(--text); border-radius:999px; padding:12px 18px; font-size:16px; }
+.foot { color:var(--muted); font-size:13px; text-align:center; }
+@media (max-width:560px){ .brand{font-size:27px} .score{font-size:27px;min-width:46px} .card-top{gap:10px} }

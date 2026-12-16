@@ -142,7 +142,7 @@ export function plan(text, now = Date.now()) {
   }
   if (it.kind === "monid") {
     const lines = [
-      `pipe = MonidPipeline("Live refresh via Monid", ["discover: search 1,700+ agent tools in plain language", "inspect: read the endpoint schema + price before spending", "run: execute through one API key, results land as cards"], "Use the Live Monid refresh button — discover/inspect are free, run is billed per call from the $10 new-account credits.")`,
+      `pipe = MonidPipeline("Live refresh via Monid", ["discover: search 1,700+ agent tools in plain language", "inspect: read the endpoint schema + price before spending", "run: execute through one API key, results land as cards"], "Use the Live Monid refresh button — discover/inspect are free, run picks a free endpoint first. Verified live 2026-12-16: tinyfish /free/search run COMPLETED at $0.")`,
       ...all.slice(0, 3).map((d, i) => cardLines(d, i)),
     ];
     return screen("Fresh data, not stale chat", "Monid finds the tool, OpenUI renders the answer", lines, ["pipe", "c0", "c1", "c2"]);
@@ -166,4 +166,18 @@ export function plan(text, now = Date.now()) {
     ...shown.map((d, i) => cardLines(d, i)),
   ];
   return screen(title, sub, lines, ["metrics", ...shown.map((_, i) => "c" + i)]);
+}
+
+// Live Monid results -> OpenUI Lang screen. Results come from a real
+// discover -> inspect -> run chain (server proxy); nothing here is canned.
+export function planLive(results, meta = {}) {
+  const items = (Array.isArray(results) ? results : []).slice(0, 5);
+  const lines = [
+    `pipe = MonidPipeline(${q("Live via Monid — " + (meta.provider || "tool") + " " + (meta.endpoint || ""))}, [${q("discover: " + (meta.discovered ?? "?") + " endpoints found")}, ${q("inspect: schema + price checked before spending")}, ${q("run: " + (meta.status || "COMPLETED") + " · cost $" + (meta.costUSD ?? 0))}], ${q("Real run " + (meta.runId ? meta.runId.slice(0, 8) + "… " : "") + "on " + (meta.at || "today") + ". Free endpoint first; paid runs only under a hard cap.")})`,
+    ...items.map((r, i) =>
+      `c${i} = DealCard(${q("live-" + i)}, ${q(String(r.title || "Untitled").slice(0, 90))}, ${Math.max(1, 90 - i * 8)}, ${q(String(r.snippet || r.summary || "").slice(0, 180) || "Live result — open source to verify")}, ${q(String(r.date || r.published || "live result"))}, true, ${q("source " + (r.site_name || r.publisher || r.source || "web"))}, [${q("Unverified live hit — check official page before investing hours")}, ${q(String(r.url || "").slice(0, 120))}])`),
+  ];
+  if (!items.length) lines.push(`note = Note(${q("Monid run completed but returned no results for this query.")})`);
+  const refs = ["pipe", ...items.map((_, i) => "c" + i), ...(items.length ? [] : ["note"])];
+  return screen("Fresh from Monid, just now", "discover → inspect → run, rendered as cards — not a chat wall", lines, refs);
 }

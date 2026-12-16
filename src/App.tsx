@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Renderer } from "@openuidev/react-lang";
 import { library } from "./library";
-import { plan } from "./core.mjs";
+import { plan, planLive } from "./core.mjs";
 
 const CHIPS = [
   "What closes this week?",
@@ -50,21 +50,43 @@ export default function App() {
     }, 90);
   }
 
+  async function monidStep(step: string, body: unknown) {
+    const r = await fetch(`/api/monid/${step}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || data.message || `HTTP ${r.status}`);
+    return data;
+  }
+
   async function monidRefresh() {
-    setMonid("Discovering tools on Monid…");
+    setMonid("Monid: discovering tools…");
     try {
-      const r = await fetch("/api/monid/discover", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: "web search AI news hackathons" }),
-      });
-      const data = await r.json();
-      if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
-      const items = data.results || data.endpoints || data.data || [];
-      setMonid(`Monid discover OK — ${Array.isArray(items) ? items.length : "?"} endpoints found. Next: inspect schema + price, then run.`);
+      const found = await monidStep("discover", { query: "free web search" });
+      const endpoints = found.results || [];
+      const price = (e: any) => e?.price?.amount?.value ?? Infinity;
+      const pick = [...endpoints].sort((a, b) => price(a) - price(b))[0];
+      if (!pick || price(pick) > 0.01) throw new Error("no free/cheap endpoint under the $0.01 cap");
+      setMonid(`Monid: ${endpoints.length} endpoints found, inspecting ${pick.provider} ${pick.endpoint} ($${price(pick)})…`);
+      await monidStep("inspect", { provider: pick.provider, endpoint: pick.endpoint });
+      setMonid(`Monid: running ${pick.provider} ${pick.endpoint}…`);
+      const input = pick.provider === "tinyfish"
+        ? { queryParams: { query: "AI hackathon free credits December 2026", purpose: "Deal Radar live refresh", domain_type: "news" } }
+        : { body: { query: "AI hackathon free credits", limit: 5 } };
+      const run = await monidStep("run", { provider: pick.provider, endpoint: pick.endpoint, input });
+      const results = run.output?.results || run.output?.rows || [];
+      const cost = run.billing?.reportedCost?.value != null
+        ? run.billing.reportedCost.value / 1e6 : price(pick);
+      setMonid(`Monid live OK — ${pick.provider} ${pick.endpoint} ${run.status}, ${results.length} results, cost $${cost}.`);
+      const lang = planLive(results, { provider: pick.provider, endpoint: pick.endpoint,
+        discovered: endpoints.length, status: run.status, costUSD: cost,
+        runId: run.runId, at: new Date().toISOString().slice(0, 10) });
+      setMsgs((m) => [...m, { role: "user", text: "Refresh live via Monid" }, { role: "screen", text: lang }]);
     } catch (e) {
-      setMonid(`Monid not connected yet (${(e as Error).message}). Set MONID_API_KEY on the server — new accounts get $10 credits via the Burn The Chat form. Discover/inspect are free; only run is billed.`);
+      setMonid(`Monid not connected yet (${(e as Error).message}). Set MONID_API_KEY on the server — discover/inspect are free; run picks a free endpoint first.`);
+      ask("Refresh live via Monid");
     }
-    ask("Refresh live via Monid");
   }
 
   const lastLang = [...msgs].reverse().find((m) => m.role === "screen")?.text || "";

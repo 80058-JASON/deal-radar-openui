@@ -54,3 +54,15 @@ test("intent routing EN + ZH", () => {
   assert.equal(intent("detail:logicpot").kind, "detail");
   assert.equal(intent("compare").kind, "compare");
 });
+
+import { planLive } from "../src/core.mjs";
+test("live Monid screen is valid OpenUI Lang", () => {
+  const parser = createParser(library.toJSONSchema(), library.root);
+  const lang = planLive(
+    [{ title: "Free $100 credits just for joining", snippet: "Live hit", site_name: "x.com", url: "https://x.com/example", date: "Dec 5, 2026" }],
+    { provider: "tinyfish", endpoint: "/free/search", discovered: 5, status: "COMPLETED", costUSD: 0, runId: "01M9YNNQ", at: "2026-12-16" });
+  const r = parser.parse(lang);
+  assert.deepEqual(r.meta.errors, []);
+  assert.deepEqual(r.meta.unresolved, []);
+  assert.match(lang, /Live via Monid/);
+});
